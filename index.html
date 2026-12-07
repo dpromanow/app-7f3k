@@ -34,7 +34,7 @@ main { padding: 6px 14px 0; }
 .stars { flex: none; width: 40px; color: var(--gold); font-size: 12px; letter-spacing: -1px; }
 .pr { flex: none; font-variant-numeric: tabular-nums; color: var(--t3); font-size: 13px; }
 .done .tx b { color: var(--t3); text-decoration: line-through; }
-.ok { width: 24px; height: 24px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: var(--gold); color: var(--ink); font-size: 14px; font-weight: 700; }
+.ok { width: 24px; height: 24px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: var(--gold); color: var(--on, var(--ink)); font-size: 14px; font-weight: 700; }
 .ck { width: 24px; height: 24px; border-radius: 50%; flex: none; border: 2px solid var(--gold); transition: background .15s, transform .15s; display: flex; align-items: center; justify-content: center; color: var(--ink); font-weight: 800; font-size: 13px; }
 .task { cursor: pointer; user-select: none; }
 .task.sel .ck { background: var(--gold); transform: scale(1.08); }
@@ -167,12 +167,13 @@ function render() {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   mainBtn();
 }
+function onColor(hex) { const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim()); if (!m) return '#24180a'; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#24180a' : '#fff7ea'; }
 function mainBtn() {
   if (!tg) return;
   const MB = tg.MainButton; MB.offClick(onMain);
   const add = ($('add') || {}).value || '';
-  if (view === 'today' && (sel.size || add.trim())) MB.setParams({ text: sel.size ? `Закрыть в Things · ${sel.size}` : 'Записать в «Сегодня»', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: '#24180a', is_visible: true, is_active: true });
-  else if (view === 'board' && S && S.mac) MB.setParams({ text: '🕯 Зажечь свечу на Маке', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: '#24180a', is_visible: true, is_active: true });
+  if (view === 'today' && (sel.size || add.trim())) MB.setParams({ text: sel.size ? `Закрыть в Things · ${sel.size}` : 'Записать в «Сегодня»', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: onColor(getComputedStyle(document.documentElement).getPropertyValue('--gold')), is_visible: true, is_active: true });
+  else if (view === 'board' && S && S.mac) MB.setParams({ text: '🕯 Зажечь свечу на Маке', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: onColor(getComputedStyle(document.documentElement).getPropertyValue('--gold')), is_visible: true, is_active: true });
   else MB.hide();
   MB.onClick(onMain);
 }
@@ -192,7 +193,7 @@ document.addEventListener('input', e => { if (e.target.id === 'add') mainBtn(); 
 (async () => {
   if (tg) { tg.ready(); tg.expand(); try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
   try { S = await readSnap(); } catch (e) { S = null; }
-  if (S) applyTheme();
+  if (S) { applyTheme(); document.documentElement.style.setProperty('--on', onColor((S.th || [])[2])); }
   render();
 })();
 </script>
