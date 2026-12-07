@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Таверна</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root { --bg: #14120f; --bg2: #1e1a15; --bg3: #27211a; --line: rgba(227,168,87,.16); --gold: #e3a857; --t1: #f3ece0; --t2: #d9d1c2; --t3: #9c9384; --red: #c8553d; --ink: #24180a; --safe: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--t1); font: 15px/1.45 -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+body { min-height: 100vh; padding-bottom: calc(84px + var(--safe)); overscroll-behavior: none; }
+.serif { font-family: "Iowan Old Style", "Palatino", Georgia, serif; }
+header { padding: 16px 18px 6px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+header h1 { margin: 0; font-size: 23px; font-weight: 600; letter-spacing: .02em; line-height: 1.1; }
+header .sub { color: var(--t3); font-size: 12.5px; margin-top: 3px; }
+.coins { display: flex; gap: 8px; flex: none; }
+.coin { display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 99px; background: var(--bg2); border: 1px solid var(--line); font-weight: 600; font-size: 14px; }
+.coin i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.coin.s i { background: linear-gradient(135deg, #f1f1f1, #9a9fa6); } .coin.g i { background: linear-gradient(135deg, #ffe08a, #c28a2c); }
+main { padding: 6px 14px 0; }
+.view { display: none; animation: fade .22s ease; } .view.on { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.card { background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; }
+.card.art { padding: 0; overflow: hidden; }
+.lbl { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; font-family: "Iowan Old Style", Georgia, serif; }
+.muted { color: var(--t3); font-size: 13px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.row .tx { flex: 1; min-width: 0; }
+.row .tx b { font-weight: 500; display: block; overflow-wrap: anywhere; }
+.row .tx span { font-size: 12.5px; color: var(--t3); }
+.stars { flex: none; width: 40px; color: var(--gold); font-size: 12px; letter-spacing: -1px; }
+.pr { flex: none; font-variant-numeric: tabular-nums; color: var(--t3); font-size: 13px; }
+.done .tx b { color: var(--t3); text-decoration: line-through; }
+.ok { width: 24px; height: 24px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: var(--gold); color: var(--ink); font-size: 14px; font-weight: 700; }
+.ck { width: 24px; height: 24px; border-radius: 50%; flex: none; border: 2px solid var(--gold); transition: background .15s, transform .15s; display: flex; align-items: center; justify-content: center; color: var(--ink); font-weight: 800; font-size: 13px; }
+.task { cursor: pointer; user-select: none; }
+.task.sel .ck { background: var(--gold); transform: scale(1.08); }
+.task.sel .ck::after { content: '✓'; }
+.task.sel .tx b { color: var(--t3); text-decoration: line-through; }
+.chip { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--bg3); color: var(--t2); margin-left: 6px; vertical-align: 1px; }
+.beast { padding: 14px 16px 16px; }
+.beast h2 { margin: 0; font-size: 22px; font-weight: 600; }
+.beast p { margin: 2px 0 12px; color: var(--t3); font-size: 13px; }
+.hp { display: flex; align-items: center; gap: 10px; }
+.bar { flex: 1; height: 10px; border-radius: 6px; background: var(--bg3); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #a7412e, var(--red)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.bar.g i { background: linear-gradient(90deg, #b8862a, var(--gold)); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: var(--bg2); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+.stat b { display: block; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 11.5px; color: var(--t3); }
+textarea { width: 100%; resize: none; border: 1px solid var(--line); background: var(--bg); color: var(--t1); border-radius: 14px; padding: 12px 14px; font: inherit; min-height: 50px; outline: none; }
+textarea:focus { border-color: var(--gold); }
+nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 8px calc(8px + var(--safe)); background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line); z-index: 5; }
+nav button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--t3); padding: 4px 0; }
+nav button svg { width: 24px; height: 24px; }
+nav button.on { color: var(--gold); }
+.empty { text-align: center; padding: 70px 26px; color: var(--t3); }
+.empty h2 { color: var(--t1); font-weight: 600; margin: 14px 0 6px; }
+.note { font-size: 12.5px; color: var(--t3); text-align: center; margin: 6px 0 16px; }
+.st { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.st.ready { background: var(--gold); } .st.need { background: #9fb8d8; } .st.cant { background: var(--t3); }
+.perk { font-size: 12.5px; color: var(--t3); display: block; }
+.dim { opacity: .45; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" hidden>
+  <button data-v="board" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H4z"/><path d="M8 9h8M8 12h5"/><path d="M7 16v4M17 16v4"/></svg>Доска</button>
+  <button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>Сегодня</button>
+  <button data-v="yard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-6 9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Двор</button>
+  <button data-v="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>Подмастерье</button>
+</nav>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pl = (n, a, b, c) => { n = Math.abs(n) % 100; const m = n % 10; return n > 10 && n < 20 ? c : m === 1 ? a : m > 1 && m < 5 ? b : c; };
+let S = null, view = 'board', sel = new Set();
+
+// снимок таверны приходит в части ссылки после # — на сервер она не уходит
+async function readSnap() {
+  const m = /[#&?]d=([A-Za-z0-9_-]+)/.exec(location.href); if (!m) return null;
+  const raw = m[1], kind = raw[0], b64 = raw.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = Uint8Array.from(atob(b64 + '==='.slice((b64.length + 3) % 4)), c => c.charCodeAt(0));
+  let bytes = bin;
+  if (kind === 'z') { const ds = new DecompressionStream('deflate-raw'); bytes = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(ds)).arrayBuffer()); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function applyTheme() {
+  const t = S.th || []; const r = document.documentElement.style;
+  [['--bg', t[0]], ['--bg2', t[1]], ['--gold', t[2]], ['--t1', t[3]], ['--t3', t[4]], ['--red', t[5]], ['--bg3', t[6]]].forEach(([k, v]) => v && r.setProperty(k, v));
+  if (tg) { try { tg.setHeaderColor(t[0] || '#14120f'); tg.setBackgroundColor(t[0] || '#14120f'); tg.setBottomBarColor && tg.setBottomBarColor(t[0] || '#14120f'); } catch (e) {} }
+}
+const ago = at => { const m = Math.round((Date.now() - at) / 60000); if (m < 2) return 'только что'; if (m < 60) return m + ' мин назад'; const h = Math.round(m / 60); if (h < 24) return h + ' ' + pl(h, 'час', 'часа', 'часов') + ' назад'; return new Date(at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
+
+/* силуэты зверей недели */
+const BEAST_ART = [
+  'M70 92 C66 66 76 50 88 44 C96 40 104 46 102 56 C110 52 116 60 108 68 C116 74 110 86 100 92Z M84 54 l-4 -8 M96 50 l4 -8',
+  'M60 92 C60 70 74 58 92 58 C108 58 120 70 120 92 M78 64 C74 54 80 44 90 44 C100 44 106 54 102 64 M72 92 l-6 6 M110 92 l6 6',
+  'M90 30 C100 40 104 60 100 92 L80 92 C76 60 80 40 90 30Z M74 52 C64 48 56 54 54 60 M106 52 C116 48 124 54 126 60',
+  'M60 92 C62 72 70 62 84 60 L96 44 L100 58 C112 60 120 72 120 92Z M64 74 l-10 -6 M116 74 l10 -6',
+];
+function beastSVG(i, hp, max) {
+  const p = BEAST_ART[i % BEAST_ART.length], dead = hp <= 0;
+  return `<svg viewBox="0 0 180 104" width="100%" style="display:block" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121722"/><stop offset="1" stop-color="#2a2a33"/></linearGradient></defs>
+    <rect width="180" height="104" fill="url(#sky)"/>${Array.from({ length: 18 }, (_, k) => `<circle cx="${(k * 37) % 180}" cy="${(k * 23) % 46}" r=".7" fill="#fff" opacity=".5"/>`).join('')}
+    <circle cx="148" cy="22" r="10" fill="#efe2bf" opacity=".85"/><circle cx="148" cy="22" r="22" fill="#efe2bf" opacity=".08"/>
+    <path d="M0 78 C40 66 80 74 120 68 C150 64 170 70 180 66 V104 H0Z" fill="#221e19"/>
+    <path d="M0 92 C50 86 100 90 180 84 V104 H0Z" fill="#17140f"/>
+    <g ${dead ? 'transform="translate(0 30) scale(1 .7)" opacity=".5"' : ''}><path d="${p}" fill="#0b0a09"/>${dead ? '' : '<circle cx="92" cy="54" r="1.8" fill="#f0a64e"/><circle cx="92" cy="54" r="5" fill="#f0a64e" opacity=".2"/>'}</g>
+    <path d="M18 92 V70 M26 92 V74 M150 92 V72" stroke="#0b0a09" stroke-width="2"/>
+  </svg>`;
+}
+function yardSVG(v) {
+  const g = (i, b) => v > i ? b : v === i ? `<g opacity=".28">${b}</g>` : '';
+  const wood = '#6b4a2a', dark = '#3a2c1e', iron = '#9aa4ae', warm = '#f0b45a', roof = '#5a2f24';
+  return `<svg viewBox="0 0 220 110" width="100%" style="display:block" aria-hidden="true"><rect width="220" height="110" fill="#1a2027"/><circle cx="186" cy="18" r="6" fill="#e9e2c8" opacity=".7"/>
+    <path d="M0 70 H220 V110 H0 Z" fill="#2b2420"/><rect x="0" y="40" width="220" height="30" fill="#211b16"/><path d="M0 40 H220" stroke="${dark}" stroke-width="2"/>
+    ${[10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210].map(x => `<path d="M${x} 40 v30" stroke="#2c241d"/>`).join('')}
+    ${g(0, `<path d="M14 92 h34 M18 92 v-14 M44 92 v-14 M16 80 h30" stroke="${wood}" stroke-width="3" stroke-linecap="round"/>`)}
+    ${g(1, `<rect x="60" y="26" width="22" height="16" fill="${wood}"/><path d="M57 27 l14 -10 l14 10z" fill="${roof}"/><path d="M71 42 v48" stroke="${wood}" stroke-width="3"/><path d="M88 22 q3 -3 6 0 q3 -3 6 0" stroke="#d9d4c8" stroke-width="1.4" fill="none"/>`)}
+    ${g(2, `<rect x="96" y="70" width="34" height="22" fill="${dark}"/><rect x="104" y="78" width="16" height="8" fill="${warm}" opacity=".85"/><path d="M100 70 l17 -12 l17 12" fill="${roof}"/>`)}
+    ${g(3, `<path d="M150 86 h40 v-14 q-20 -12 -40 0z" fill="#8a6a44"/><circle cx="158" cy="92" r="6" fill="none" stroke="${wood}" stroke-width="2.5"/><circle cx="182" cy="92" r="6" fill="none" stroke="${wood}" stroke-width="2.5"/>`)}
+    ${g(4, `<rect x="168" y="56" width="40" height="6" fill="${wood}"/><path d="M172 62 v12 M204 62 v12" stroke="${wood}" stroke-width="2"/>`)}
+    ${g(5, `<path d="M8 104 q6 -10 12 0 q6 -10 12 0 q6 -10 12 0" fill="#7a4a6a"/><path d="M60 104 q5 -8 10 0 q5 -8 10 0" fill="#b88a3a"/>`)}</svg>`;
+}
+const YARD = [['Коновязь', 'лёгкие заказы дают +1 серебро'], ['Голубятня', 'четвёртый, бонусный заказ на доске'], ['Кузница во дворе', 'тяжёлые заказы бьют зверя на +1'], ['Повозка торговца', '+1 золото за каждого зверя'], ['Помост барда', 'вечером бард поёт балладу о дне'], ['Сад травницы', 'серия прощает один пропуск в неделю']];
+const TIER = { 1: ['★', 'лёгкий', '+2 серебра'], 2: ['★★', 'средний', '+4 серебра'], 3: ['★★★', 'тяжёлый', '+1 зол. +2 сер.'] };
+
+function render() {
+  const app = $('app');
+  if (!S) { app.innerHTML = `<div class="empty"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#e3a857" stroke-width="1.4"><path d="M7 4h8v6a4 4 0 0 1-8 0z"/><path d="M15 6h2a2 2 0 0 1 0 4h-2"/><path d="M9 18h4M11 14v4"/></svg><h2 class="serif">Таверна закрыта</h2>Открой её кнопкой «Таверна» в чате со своим ботом.</div>`; $('nav').hidden = true; return; }
+  $('nav').hidden = false;
+  const q = S.q || [], b = S.b || {}, done = q.filter(x => x[3]).length;
+  let h = `<header><div><h1 class="serif">Пьяный Грифон</h1><div class="sub">${esc(S.r || '')} · снимок ${ago(S.at)}</div></div><div class="coins"><span class="coin s"><i></i>${S.s}</span><span class="coin g"><i></i>${S.g}</span></div></header><main>`;
+  // ДОСКА
+  h += `<section class="view${view === 'board' ? ' on' : ''}" id="v-board">
+    <div class="card art">${beastSVG(b.i || 0, b.hp, b.max)}<div class="beast"><div class="lbl">Зверь недели</div><h2 class="serif">${esc(b.n || '—')}</h2><p>${esc(b.w || '')}</p>
+      <div class="hp"><div class="bar"><i style="width:${b.max ? Math.round(b.hp / b.max * 100) : 0}%"></i></div><span class="pr">${b.hp <= 0 ? 'повержен' : b.hp + '/' + b.max}</span></div></div></div>
+    <div class="card"><div class="lbl">Заказы дня · ${done} из ${q.length}</div>${q.length ? q.map(x => { const T = TIER[x[1]] || TIER[1]; return `<div class="row${x[3] ? ' done' : ''}"><span class="stars">${T[0]}</span><div class="tx"><b>${esc(x[2])}</b><span>${T[2]} · урон ${x[1]}</span></div>${x[3] ? '<span class="ok">✓</span>' : x[5] ? `<span class="pr">${Math.min(x[4], x[5])}/${x[5]}</span>` : ''}</div>`; }).join('') : '<div class="muted">Доска появится утром в будний день, когда откроешь Мак.</div>'}</div>
+    <div class="stats"><div class="stat"><b>${S.st || 0}</b><span>${pl(S.st || 0, 'день', 'дня', 'дней')} серии</span></div><div class="stat"><b>${S.p || 0}</b><span>свечей сегодня</span></div><div class="stat"><b>${Math.floor((S.f || 0) / 60)}:${String((S.f || 0) % 60).padStart(2, '0')}</b><span>фокус</span></div></div>
+    <p class="note">Закрываешь дела на Маке — заказы засчитываются сами.<br>Все три за день — ещё +1 золото.</p></section>`;
+  // СЕГОДНЯ
+  const T = S.t || [];
+  h += `<section class="view${view === 'today' ? ' on' : ''}" id="v-today">
+    ${S.h ? `<div class="card"><div class="lbl">Главное дело</div><b style="font-weight:500">${esc(S.h.n)}</b>${S.h.total ? `<div class="hp" style="margin-top:10px"><div class="bar g"><i style="width:${Math.round(S.h.done / S.h.total * 100)}%"></i></div><span class="pr">${S.h.done}/${S.h.total}</span></div>` : ''}</div>` : ''}
+    <div class="card"><div class="lbl">«Сегодня» в Things · ${T.length}</div>${T.length ? T.map(x => `<div class="row task${sel.has(x[0]) ? ' sel' : ''}" data-id="${esc(x[0])}"><span class="ck"></span><div class="tx"><b>${esc(x[1])}</b>${x[2] || x[3] >= 7 ? `<span>${x[2] ? 'быстрый старт' : ''}${x[2] && x[3] >= 7 ? ' · ' : ''}${x[3] >= 7 ? 'висит ' + x[3] + ' дн' : ''}</span>` : ''}</div></div>`).join('') : '<div class="muted">Пусто. Запиши задачу ниже.</div>'}</div>
+    <div class="card"><div class="lbl">Новая задача</div><textarea id="add" rows="2" placeholder="Что сделать? Каждая строка — отдельная задача"></textarea></div>
+    <p class="note">Отметь сделанное и нажми кнопку внизу — Мак закроет задачи в Things и начислит серебро.${S.mac ? '' : '<br>Мак сейчас спит: выполнит, когда проснётся.'}</p></section>`;
+  // ДВОР
+  const y = S.y || 0;
+  h += `<section class="view${view === 'yard' ? ' on' : ''}" id="v-yard"><div class="card art">${yardSVG(y)}</div>
+    <div class="card"><div class="lbl">Двор таверны · ${y} из 6</div>${YARD.map((x, i) => `<div class="row${i >= y ? (i === y ? '' : ' dim') : ''}">${i < y ? '<span class="ok">✓</span>' : `<span class="ck" style="border-style:${i === y ? 'dashed' : 'solid'}"></span>`}<div class="tx"><b>${x[0]}</b><span>${x[1]}</span></div></div>`).join('')}</div>
+    <p class="note">Каждый повергнутый зверь недели — новая пристройка.<br>Зверей повержено: ${S.ys || 0}</p></section>`;
+  // ПОДМАСТЕРЬЕ
+  const A = S.ag || {};
+  h += `<section class="view${view === 'agent' ? ' on' : ''}" id="v-agent"><div class="stats"><div class="stat"><b>${A.r || 0}</b><span>готово</span></div><div class="stat"><b>${A.n || 0}</b><span>нужно твоё</span></div><div class="stat"><b>${A.c || 0}</b><span>не могу</span></div></div>
+    <div class="card"><div class="lbl">Ждут тебя</div>${(A.i || []).length ? A.i.map(x => `<div class="row"><div class="tx"><b><span class="st ${x[1]}"></span>${esc(x[0])}</b></div></div>`).join('') : '<div class="muted">Всё разобрано.</div>'}</div>
+    <p class="note">Полные тексты, «Принято» и «Переделать» — в таверне на Маке.</p></section></main>`;
+  app.innerHTML = h;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  mainBtn();
+}
+function mainBtn() {
+  if (!tg) return;
+  const MB = tg.MainButton; MB.offClick(onMain);
+  const add = ($('add') || {}).value || '';
+  if (view === 'today' && (sel.size || add.trim())) MB.setParams({ text: sel.size ? `Закрыть в Things · ${sel.size}` : 'Записать в «Сегодня»', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: '#24180a', is_visible: true, is_active: true });
+  else if (view === 'board' && S && S.mac) MB.setParams({ text: '🕯 Зажечь свечу на Маке', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: '#24180a', is_visible: true, is_active: true });
+  else MB.hide();
+  MB.onClick(onMain);
+}
+function onMain() {
+  let data = null;
+  if (view === 'today') { const add = ($('add') || {}).value.trim(); data = { a: 'today', done: [...sel], add }; }
+  else if (view === 'board') data = { a: 'pomo' };
+  if (!data) return;
+  try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+  tg.sendData(JSON.stringify(data));
+}
+document.addEventListener('click', e => {
+  const nb = e.target.closest('nav button'); if (nb) { view = nb.dataset.v; try { tg.HapticFeedback.selectionChanged(); } catch (e) {} render(); window.scrollTo(0, 0); return; }
+  const t = e.target.closest('.task'); if (t) { const id = t.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); t.classList.toggle('sel'); try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} mainBtn(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'add') mainBtn(); });
+(async () => {
+  if (tg) { tg.ready(); tg.expand(); try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
+  try { S = await readSnap(); } catch (e) { S = null; }
+  if (S) applyTheme();
+  render();
+})();
+</script>
+</body>
+</html>
