@@ -65,12 +65,22 @@ nav button.on { color: var(--gold); }
 .st.ready { background: var(--gold); } .st.need { background: #9fb8d8; } .st.cant { background: var(--t3); }
 .perk { font-size: 12.5px; color: var(--t3); display: block; }
 .dim { opacity: .45; }
+.grp { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 13px; font-weight: 600; color: var(--t1); }
+.grp .n { margin-left: auto; color: var(--t3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ptask { align-items: flex-start; }
+.ptask .ck { margin-top: 1px; }
+.ptask .tx b { font-size: 15px; line-height: 1.35; }
+.why { display: flex; align-items: baseline; gap: 6px; margin-top: 5px; font-size: 13px; color: var(--t2); line-height: 1.4; }
+.q { flex: none; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--bg3); color: var(--t2); }
+.q.fire { background: rgba(200,85,61,.22); color: #f0a08c; }
+.q.campaign { background: rgba(227,168,87,.18); color: var(--gold); }
+.crm { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px dashed var(--t3); opacity: .6; }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <nav id="nav" hidden>
-  <button data-v="board" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H4z"/><path d="M8 9h8M8 12h5"/><path d="M7 16v4M17 16v4"/></svg>Доска</button>
+  <button data-v="phone" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>С телефона</button>
   <button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>Сегодня</button>
   <button data-v="yard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-6 9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>Двор</button>
   <button data-v="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>Подмастерье</button>
@@ -80,7 +90,7 @@ const tg = window.Telegram && Telegram.WebApp;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pl = (n, a, b, c) => { n = Math.abs(n) % 100; const m = n % 10; return n > 10 && n < 20 ? c : m === 1 ? a : m > 1 && m < 5 ? b : c; };
-let S = null, view = 'board', sel = new Set();
+let S = null, view = 'phone', sel = new Set();
 
 // снимок таверны приходит в части ссылки после # — на сервер она не уходит
 async function readSnap() {
@@ -139,13 +149,15 @@ function render() {
   $('nav').hidden = false;
   const q = S.q || [], b = S.b || {}, done = q.filter(x => x[3]).length;
   let h = `<header><div><h1 class="serif">Пьяный Грифон</h1><div class="sub">${esc(S.r || '')} · снимок ${ago(S.at)}</div></div><div class="coins"><span class="coin s"><i></i>${S.s}</span><span class="coin g"><i></i>${S.g}</span></div></header><main>`;
-  // ДОСКА
-  h += `<section class="view${view === 'board' ? ' on' : ''}" id="v-board">
-    <div class="card art">${beastSVG(b.i || 0, b.hp, b.max)}<div class="beast"><div class="lbl">Зверь недели</div><h2 class="serif">${esc(b.n || '—')}</h2><p>${esc(b.w || '')}</p>
-      <div class="hp"><div class="bar"><i style="width:${b.max ? Math.round(b.hp / b.max * 100) : 0}%"></i></div><span class="pr">${b.hp <= 0 ? 'повержен' : b.hp + '/' + b.max}</span></div></div></div>
-    <div class="card"><div class="lbl">Заказы дня · ${done} из ${q.length}</div>${q.length ? q.map(x => { const T = TIER[x[1]] || TIER[1]; return `<div class="row${x[3] ? ' done' : ''}"><span class="stars">${T[0]}</span><div class="tx"><b>${esc(x[2])}</b><span>${T[2]} · урон ${x[1]}</span></div>${x[3] ? '<span class="ok">✓</span>' : x[5] ? `<span class="pr">${Math.min(x[4], x[5])}/${x[5]}</span>` : ''}</div>`; }).join('') : '<div class="muted">Доска появится утром в будний день, когда откроешь Мак.</div>'}</div>
-    <div class="stats"><div class="stat"><b>${S.st || 0}</b><span>${pl(S.st || 0, 'день', 'дня', 'дней')} серии</span></div><div class="stat"><b>${S.p || 0}</b><span>свечей сегодня</span></div><div class="stat"><b>${Math.floor((S.f || 0) / 60)}:${String((S.f || 0) % 60).padStart(2, '0')}</b><span>фокус</span></div></div>
-    <p class="note">Закрываешь дела на Маке — заказы засчитываются сами.<br>Все три за день — ещё +1 золото.</p></section>`;
+  // С ТЕЛЕФОНА
+  const P = S.ph || [], QN = { fire: 'Горит', campaign: 'Поход', courier: 'Гонцам', ash: 'В костёр' };
+  const GR = [['people', '✉️', 'Написать'], ['calls', '📞', 'Позвонить'], ['approve', '✅', 'Решить и согласовать'], ['pay', '💳', 'Оплатить']];
+  h += `<section class="view${view === 'phone' ? ' on' : ''}" id="v-phone">
+    ${P.length ? GR.map(([k, ic, n]) => { const L = P.filter(x => x[2] === k); if (!L.length) return ''; return `<div class="card"><div class="grp">${ic} ${n}<span class="n">${L.length}</span></div>${L.map(x => x[5]
+      ? `<div class="row ptask"><span class="crm"></span><div class="tx"><b>${esc(x[1])}</b><div class="why"><span class="q ${x[3]}">${QN[x[3]] || ''}</span><span>${esc(x[4] || '')}${x[4] ? ' · ' : ''}CRM</span></div></div></div>`
+      : `<div class="row task ptask${sel.has(x[0]) ? ' sel' : ''}" data-id="${esc(x[0])}"><span class="ck"></span><div class="tx"><b>${esc(x[1])}</b><div class="why"><span class="q ${x[3]}">${QN[x[3]] || ''}</span><span>${esc(x[4] || '')}</span></div></div></div>`).join('')}</div>`; }).join('')
+      : '<div class="card"><div class="muted">С телефона сейчас делать нечего — всё остальное ждёт за Маком.</div></div>'}
+    <p class="note">${S.phn > P.length ? `Показаны ${P.length} из ${S.phn}. ` : ''}Отметь сделанное и нажми кнопку внизу — закрою в Things.<br>Задачи CRM закрываются в самой CRM.</p></section>`;
   // СЕГОДНЯ
   const T = S.t || [];
   h += `<section class="view${view === 'today' ? ' on' : ''}" id="v-today">
@@ -172,14 +184,14 @@ function mainBtn() {
   if (!tg) return;
   const MB = tg.MainButton; MB.offClick(onMain);
   const add = ($('add') || {}).value || '';
-  if (view === 'today' && (sel.size || add.trim())) MB.setParams({ text: sel.size ? `Закрыть в Things · ${sel.size}` : 'Записать в «Сегодня»', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: onColor(getComputedStyle(document.documentElement).getPropertyValue('--gold')), is_visible: true, is_active: true });
-  else if (view === 'board' && S && S.mac) MB.setParams({ text: '🕯 Зажечь свечу на Маке', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: onColor(getComputedStyle(document.documentElement).getPropertyValue('--gold')), is_visible: true, is_active: true });
+  if ((view === 'today' && (sel.size || add.trim())) || (view === 'phone' && sel.size)) MB.setParams({ text: sel.size ? `Закрыть в Things · ${sel.size}` : 'Записать в «Сегодня»', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: onColor(getComputedStyle(document.documentElement).getPropertyValue('--gold')), is_visible: true, is_active: true });
+  else if (false) MB.setParams({ text: '🕯 Зажечь свечу на Маке', color: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e3a857', text_color: onColor(getComputedStyle(document.documentElement).getPropertyValue('--gold')), is_visible: true, is_active: true });
   else MB.hide();
   MB.onClick(onMain);
 }
 function onMain() {
   let data = null;
-  if (view === 'today') { const add = ($('add') || {}).value.trim(); data = { a: 'today', done: [...sel], add }; }
+  if (view === 'today' || view === 'phone') { const add = (($('add') || {}).value || '').trim(); data = { a: 'today', done: [...sel], add: view === 'today' ? add : '' }; }
   else if (view === 'board') data = { a: 'pomo' };
   if (!data) return;
   try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
